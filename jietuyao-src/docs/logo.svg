@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <clipPath id="paper">
+      <rect x="22" y="22" width="84" height="84" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <!-- 浅色圆角底板 -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#F4F5F7"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="none"
+        stroke="#000000" stroke-opacity="0.06" stroke-width="2"/>
+
+  <!-- 四色折纸（蓝 / 黄 / 橙红 / 绿） -->
+  <g clip-path="url(#paper)">
+    <rect x="22" y="22" width="42" height="42" fill="#4F8DF7"/>
+    <rect x="64" y="22" width="42" height="42" fill="#F7C948"/>
+    <rect x="22" y="64" width="42" height="42" fill="#F2703E"/>
+    <rect x="64" y="64" width="42" height="42" fill="#3FBF6F"/>
+    <!-- 折痕高光 -->
+    <path d="M22 22 L106 106 L22 106 Z" fill="#FFFFFF" opacity="0.08"/>
+    <!-- 折缝 -->
+    <rect x="62.5" y="22" width="3" height="84" fill="#FFFFFF"/>
+    <rect x="22" y="62.5" width="84" height="3" fill="#FFFFFF"/>
+  </g>
+
+  <!-- 蓝色区域：白色虚线选区框 -->
+  <rect x="30" y="30" width="26" height="26" rx="5" fill="none"
+        stroke="#FFFFFF" stroke-width="3.6" stroke-dasharray="6 4.6"
+        stroke-linecap="round"/>
+
+  <!-- 绿色区域：白色剪刀（刀刃朝向纸心） -->
+  <g transform="translate(103 66) scale(-1.4 1.4)" fill="#FFFFFF">
+    <path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm0 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z"/>
+  </g>
+</svg>

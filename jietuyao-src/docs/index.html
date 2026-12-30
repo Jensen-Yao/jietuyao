@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>截图耀 · Jietuyao — Windows 截图 & 剪贴板管理工具</title>
+<meta name="description" content="截图耀 Jietuyao：基于 PySide6 + Rust 的 Windows 截图与剪贴板管理工具，支持区域截图、GIF 录制、长截图拼接、OCR、图像钉图与 DeepL/百度翻译等多引擎翻译。" />
+<meta property="og:title" content="截图耀 · Jietuyao" />
+<meta property="og:description" content="功能丰富的 Windows 截图 & 剪贴板管理工具（PySide6 + Rust）" />
+<meta property="og:type" content="website" />
+<style>
+  :root{
+    --blue:#4F8DF7; --yellow:#F7C948; --orange:#F2703E; --green:#3FBF6F;
+    --ink:#1a2333; --muted:#5b6b82; --line:#e6ecf4; --bg:#f6f8fc;
+    --card:#ffffff; --radius:18px; --shadow:0 10px 30px rgba(31,58,108,.10);
+    --shadow-lg:0 22px 60px rgba(31,58,108,.16);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI","Microsoft YaHei",-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  section{padding:84px 0}
+  h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;letter-spacing:-.5px}
+  .sub{color:var(--muted);font-size:17px;max-width:640px;margin:14px auto 0}
+
+  /* ── 顶部导航 ── */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(255,255,255,.72);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:26px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+  .brand svg{width:30px;height:30px;display:block}
+  nav .links{margin-left:auto;display:flex;gap:22px;color:var(--muted);font-weight:600;font-size:14.5px}
+  nav .links a:hover{color:var(--ink)}
+  @media(max-width:640px){nav .links{display:none}}
+
+  /* ── Hero ── */
+  .hero{position:relative;overflow:hidden;padding:96px 0 110px;text-align:center;background:
+    radial-gradient(1200px 520px at 15% -10%, rgba(79,141,247,.16), transparent 60%),
+    radial-gradient(1000px 480px at 85% 0%,  rgba(63,191,111,.14), transparent 55%),
+    radial-gradient(900px 460px at 50% 110%, rgba(247,201,72,.14), transparent 60%),
+    radial-gradient(800px 420px at 100% 100%, rgba(242,112,62,.12), transparent 55%),
+    #fbfcfe;}
+  .hero .logo-badge{width:120px;height:120px;margin:0 auto 26px;filter:drop-shadow(0 14px 30px rgba(31,58,108,.22));animation:float 5s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .hero h1{font-size:clamp(40px,6vw,66px);font-weight:900;letter-spacing:-1px}
+  .hero .grad{background:linear-gradient(100deg,var(--blue) 5%,var(--green) 45%,var(--orange) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .tag{color:var(--muted);font-size:19px;max-width:660px;margin:20px auto 0}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 26px;border-radius:14px;font-weight:700;font-size:16px;transition:.2s}
+  .btn-primary{color:#fff;background:linear-gradient(100deg,var(--blue),var(--green));box-shadow:0 12px 28px rgba(79,141,247,.35)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(79,141,247,.45)}
+  .btn-ghost{color:var(--ink);background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .btn-ghost:hover{border-color:#c9d6ea;transform:translateY(-2px)}
+  .hero .meta{margin-top:20px;color:var(--muted);font-size:13.5px}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .badges img{height:22px}
+
+  /* ── 特性卡片 ── */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:46px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 26px;box-shadow:var(--shadow);transition:.22s}
+  .card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+  .card .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;margin-bottom:16px}
+  .c-blue{background:rgba(79,141,247,.14)} .c-yellow{background:rgba(247,201,72,.18)}
+  .c-orange{background:rgba(242,112,62,.14)} .c-green{background:rgba(63,191,111,.14)}
+  .c-purple{background:rgba(138,116,255,.14)} .c-teal{background:rgba(0,180,180,.14)}
+  .card h3{font-size:18.5px;font-weight:800;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14.5px}
+
+  /* ── 翻译引擎 ── */
+  .engines{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .chips{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+  .chip{display:flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;border:1.5px solid var(--line);background:#fbfcfe;font-weight:700;font-size:15px;transition:.2s}
+  .chip:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .dot{width:10px;height:10px;border-radius:50%}
+
+  /* ── 展示画廊 ── */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px;margin-top:46px}
+  .shot{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+  .shot img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover;background:#eef2f8}
+  .shot figcaption{padding:14px 18px;font-weight:700;font-size:14.5px}
+
+  /* ── 下载 ── */
+  .dl{text-align:center}
+  .dl .box{max-width:820px;margin:44px auto 0;background:linear-gradient(120deg,#0f2547,#123c6b);border-radius:26px;padding:52px 40px;color:#fff;box-shadow:var(--shadow-lg)}
+  .dl .box h3{font-size:28px;font-weight:900}
+  .dl .box p{color:#c3d4ef;margin-top:10px}
+  .dl .box .btn{margin-top:28px;background:#fff;color:#123c6b}
+  .dl .box .btn:hover{transform:translateY(-2px)}
+  .dl .mini{color:var(--muted);font-size:13px;margin-top:14px}
+
+  /* ── 页脚 ── */
+  footer{border-top:1px solid var(--line);padding:38px 0;color:var(--muted);font-size:13.5px}
+  footer .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  footer .right{margin-left:auto}
+
+  .sec-head{text-align:center}
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Jietuyao 首页">
+      <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><clipPath id="p"><rect x="22" y="22" width="84" height="84" rx="12"/></clipPath></defs>
+        <rect x="4" y="4" width="120" height="120" rx="28" fill="#F4F5F7"/>
+        <g clip-path="url(#p)">
+          <rect x="22" y="22" width="42" height="42" fill="#4F8DF7"/>
+          <rect x="64" y="22" width="42" height="42" fill="#F7C948"/>
+          <rect x="22" y="64" width="42" height="42" fill="#F2703E"/>
+          <rect x="64" y="64" width="42" height="42" fill="#3FBF6F"/>
+          <path d="M22 22 L106 106 L22 106 Z" fill="#FFF" opacity=".08"/>
+          <rect x="62.5" y="22" width="3" height="84" fill="#FFF"/>
+          <rect x="22" y="62.5" width="84" height="3" fill="#FFF"/>
+        </g>
+        <rect x="30" y="30" width="26" height="26" rx="5" fill="none" stroke="#FFF" stroke-width="3.6" stroke-dasharray="6 4.6" stroke-linecap="round"/>
+        <g transform="translate(103 66) scale(-1.4 1.4)" fill="#FFF">
+          <path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm0 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z"/>
+        </g>
+      </svg>
+      <span>截图耀</span>
+    </a>
+    <div class="links">
+      <a href="#features">功能</a>
+      <a href="#engines">翻译引擎</a>
+      <a href="#gallery">演示</a>
+      <a href="#download">下载</a>
+      <a href="https://github.com/Jensen-Yao/jietuyao" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <img class="logo-badge" src="logo.svg" alt="截图耀 Jietuyao Logo" />
+    <h1>截图耀 · <span class="grad">Jietuyao</span></h1>
+    <p class="tag">基于 PySide6 + Rust 的 Windows 截图与剪贴板管理工具 —— 轻量、流畅、功能媲美商业软件，低配电脑也能畅快运行。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/Jensen-Yao/jietuyao/releases/latest" target="_blank" rel="noopener">⬇ 下载 exe</a>
+      <a class="btn btn-ghost" href="https://github.com/Jensen-Yao/jietuyao" target="_blank" rel="noopener">查看源码 ↗</a>
+    </div>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/Platform-Windows%2010%2B-00E5D0?logo=windows&logoColor=white" alt="Windows 10+"/>
+      <img src="https://img.shields.io/badge/Python-3.11-40E0D0?logo=python&logoColor=white" alt="Python 3.11"/>
+      <img src="https://img.shields.io/badge/License-MIT-00B8A9" alt="MIT"/>
+      <img src="https://img.shields.io/badge/OCR-PP--OCR%20%28ONNX%29-3FBF6F" alt="OCR"/>
+    </div>
+    <div class="meta">单文件约 42 MB · 多语言界面（中 / 英 / 日 / 韩） · Windows 10+</div>
+  </div>
+</header>
+
+<!-- 功能 -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>功能一应俱全</h2>
+      <p class="sub">截图、录制、识别、翻译、管理 —— 一次搞定，无需安装一堆工具。</p>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="ic c-blue">🖼️</div><h3>区域截图 / 窗口识别</h3><p>拖拽选区、智能窗口吸附、信息面板，精准截取任何区域。</p></div>
+      <div class="card"><div class="ic c-green">🎞️</div><h3>GIF 录制</h3><p>屏幕录制、逐帧编辑、回放与导出，轻松制作演示动图。</p></div>
+      <div class="card"><div class="ic c-orange">🧵</div><h3>长截图拼接</h3><p>滚动截图 + Rust 算法自动拼接，网页、聊天记录一屏到底。</p></div>
+      <div class="card"><div class="ic c-yellow">🔍</div><h3>OCR 文字识别</h3><p>本地 PP-OCR ONNX 引擎，离线可用，截图即取文字。</p></div>
+      <div class="card"><div class="ic c-purple">📌</div><h3>图像钉图</h3><p>截图置顶，支持再次编辑、OCR 提取、直接翻译。</p></div>
+      <div class="card"><div class="ic c-teal">📋</div><h3>剪贴板管理</h3><p>历史记录、分组、搜索、导入导出，剪贴板从此有条理。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 翻译引擎 -->
+<section class="engines" id="engines">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>多引擎翻译</h2>
+      <p class="sub">DeepL、百度翻译、Google、Amazon、Azure 五种引擎自由切换，设置页一键配置。</p>
+    </div>
+    <div class="chips">
+      <span class="chip"><span class="dot" style="background:#0B3E75"></span>DeepL</span>
+      <span class="chip"><span class="dot" style="background:#F2703E"></span>百度翻译</span>
+      <span class="chip"><span class="dot" style="background:#4285F4"></span>Google</span>
+      <span class="chip"><span class="dot" style="background:#FF9900"></span>Amazon</span>
+      <span class="chip"><span class="dot" style="background:#0078D4"></span>Azure</span>
+    </div>
+  </div>
+</section>
+
+<!-- 演示 -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>眼见为实</h2>
+      <p class="sub">真实操作演示。</p>
+    </div>
+    <div class="gallery">
+      <figure class="shot"><img src="https://github.com/user-attachments/assets/5318b991-b0de-46a2-9c0e-d75eeae2a827" alt="截图操作演示"/><figcaption>🖼️ 截图 & 编辑</figcaption></figure>
+      <figure class="shot"><img src="https://github.com/user-attachments/assets/b0a116e8-d944-43c9-b895-e6fc10d8c08a" alt="长截图演示"/><figcaption>🧵 长截图拼接</figcaption></figure>
+      <figure class="shot"><img src="https://github.com/user-attachments/assets/a9720f08-5128-447d-b425-6d0640272e6a" alt="剪贴板演示"/><figcaption>📋 剪贴板管理</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 下载 -->
+<section class="dl" id="download">
+  <div class="wrap">
+    <div class="sec-head"><h2>立即体验</h2><p class="sub">下载即用，无需安装，解压到任意目录即可运行。</p></div>
+    <div class="box">
+      <h3>jietuyao_pp.exe</h3>
+      <p>单文件 · 含 PP-OCR 识别引擎 · Windows 10+ 64 位</p>
+      <a class="btn" href="https://github.com/Jensen-Yao/jietuyao/releases/latest" target="_blank" rel="noopener">从 GitHub Releases 下载</a>
+      <p class="mini" style="color:#9fb8dd;margin-top:14px">注意：OCR 模型需放在 exe 同级 models/ 目录</p>
+    </div>
+  </div>
+</section>
+
+<!-- 页脚 -->
+<footer>
+  <div class="wrap">
+    <span>© 2026 截图耀 Jietuyao · 基于 <a href="https://github.com/1003129155/jietuba" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">jietuba</a> 增强 · <a href="https://github.com/Jensen-Yao/jietuyao/blob/main/LICENSE" style="color:var(--muted);text-decoration:underline">MIT License</a></span>
+    <span class="right">Made with ❤️ · <a href="https://github.com/Jensen-Yao/jietuyao" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:underline">GitHub</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
